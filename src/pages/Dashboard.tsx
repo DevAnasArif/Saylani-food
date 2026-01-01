@@ -136,7 +136,7 @@ const Dashboard = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Search Section */}
         <div className="lg:col-span-2 space-y-6">
-          <Card className="border-none shadow-lg bg-white/80 backdrop-blur-sm overflow-hidden">
+          <Card className="overflow-hidden">
             <div className="h-1 bg-gradient-to-r from-primary via-accent to-primary opacity-80" />
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -150,7 +150,7 @@ const Dashboard = () => {
                   placeholder="Enter CNIC (e.g., 42101-1234567-8)"
                   value={searchCnic}
                   onChange={(e) => setSearchCnic(e.target.value)}
-                  className="flex-1 h-12 text-lg shadow-inner bg-white"
+                  className="flex-1 h-12 text-lg"
                 />
                 <Button onClick={handleSearch} size="lg" disabled={isSearching} className="h-12 px-8">
                   {isSearching ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Search'}
@@ -215,7 +215,7 @@ const Dashboard = () => {
 
         {/* Distribution Centers List */}
         <div className="lg:col-span-1">
-          <Card className="h-full border-none shadow-lg flex flex-col bg-white/80 backdrop-blur-sm">
+          <Card className="h-full flex flex-col">
             <CardHeader>
               <CardTitle className="flex items-center justify-between">
                 <span className="flex items-center gap-2"><MapPin className="w-5 h-5 text-accent" /> Centers</span>
@@ -268,7 +268,7 @@ const StatsCard = ({ title, value, icon: Icon, color, trend }: { title: string, 
   };
 
   return (
-    <Card className="border-none shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-1 relative overflow-hidden group">
+    <Card className="hover:shadow-xl transition-all duration-300 hover:-translate-y-1 relative overflow-hidden group">
       <div className={`absolute inset-0 bg-gradient-to-br ${gradientMap[color]} opacity-0 group-hover:opacity-100 transition-opacity duration-500`} />
       <CardContent className="p-6 relative z-10">
         <div className="flex items-center justify-between mb-4">

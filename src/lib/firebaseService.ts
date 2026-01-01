@@ -1,12 +1,12 @@
-import { 
-  collection, 
-  doc, 
-  getDocs, 
-  getDoc, 
-  addDoc, 
-  updateDoc, 
+import {
+  collection,
+  doc,
+  getDocs,
+  getDoc,
+  addDoc,
+  updateDoc,
   deleteDoc,
-  query, 
+  query,
   where,
   setDoc,
   Timestamp
@@ -25,8 +25,8 @@ const COLLECTIONS = {
 
 // User functions
 export const createUserProfile = async (
-  uid: string, 
-  email: string, 
+  uid: string,
+  email: string,
   name: string
 ): Promise<void> => {
   await setDoc(doc(db, COLLECTIONS.USERS, uid), {
@@ -40,16 +40,16 @@ export const getUserProfile = async (uid: string): Promise<User | null> => {
   try {
     const userDoc = await getDoc(doc(db, COLLECTIONS.USERS, uid));
     if (!userDoc.exists()) return null;
-    
+
     const userData = userDoc.data();
     let role: UserRole | null = null;
-    
+
     try {
       role = await getUserRole(uid);
     } catch (roleError) {
       console.warn('Could not fetch user role, using default:', roleError);
     }
-    
+
     return {
       id: uid,
       email: userData.email,
@@ -76,13 +76,13 @@ export const getUserByEmail = async (email: string): Promise<User | null> => {
   const usersRef = collection(db, COLLECTIONS.USERS);
   const q = query(usersRef, where('email', '==', email));
   const snapshot = await getDocs(q);
-  
+
   if (snapshot.empty) return null;
-  
+
   const userDoc = snapshot.docs[0];
   const userData = userDoc.data();
   const role = await getUserRole(userDoc.id);
-  
+
   return {
     id: userDoc.id,
     email: userData.email,
@@ -104,9 +104,9 @@ export const getBeneficiaryByCnic = async (cnic: string): Promise<Beneficiary | 
   const beneficiariesRef = collection(db, COLLECTIONS.BENEFICIARIES);
   const q = query(beneficiariesRef, where('cnic', '==', cnic));
   const snapshot = await getDocs(q);
-  
+
   if (snapshot.empty) return undefined;
-  
+
   const doc = snapshot.docs[0];
   return {
     id: doc.id,
@@ -122,9 +122,9 @@ export const addBeneficiary = async (
     status: 'pending' as const,
     registeredAt: new Date().toISOString(),
   };
-  
+
   const docRef = await addDoc(collection(db, COLLECTIONS.BENEFICIARIES), newBeneficiary);
-  
+
   return {
     id: docRef.id,
     ...newBeneficiary,
@@ -132,16 +132,16 @@ export const addBeneficiary = async (
 };
 
 export const updateBeneficiary = async (
-  id: string, 
+  id: string,
   updates: Partial<Beneficiary>
 ): Promise<Beneficiary | null> => {
   const docRef = doc(db, COLLECTIONS.BENEFICIARIES, id);
   const docSnap = await getDoc(docRef);
-  
+
   if (!docSnap.exists()) return null;
-  
+
   await updateDoc(docRef, updates);
-  
+
   return {
     id,
     ...docSnap.data(),
@@ -158,6 +158,16 @@ export const generateTokenNumber = (): string => {
 // Distribution Centers - Full CRUD
 export const getDistributionCenters = async (): Promise<DistributionCenter[]> => {
   const snapshot = await getDocs(collection(db, COLLECTIONS.DISTRIBUTION_CENTERS));
+
+  if (snapshot.empty) {
+    await initializeDistributionCenters();
+    const newSnapshot = await getDocs(collection(db, COLLECTIONS.DISTRIBUTION_CENTERS));
+    return newSnapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data(),
+    })) as DistributionCenter[];
+  }
+
   return snapshot.docs.map(doc => ({
     id: doc.id,
     ...doc.data(),
@@ -180,11 +190,11 @@ export const updateDistributionCenter = async (
 ): Promise<DistributionCenter | null> => {
   const docRef = doc(db, COLLECTIONS.DISTRIBUTION_CENTERS, id);
   const docSnap = await getDoc(docRef);
-  
+
   if (!docSnap.exists()) return null;
-  
+
   await updateDoc(docRef, updates);
-  
+
   return {
     id,
     ...docSnap.data(),
@@ -210,7 +220,7 @@ export const initializeDistributionCenters = async (): Promise<void> => {
       { name: 'Saylani Gulshan Centre', address: 'Block 13-D, Gulshan-e-Iqbal, Karachi', phone: '+92-21-34821234', timings: '12:00 PM - 2:00 PM', capacity: '3,000+ meals/day', status: 'active' },
       { name: 'Saylani North Nazimabad', address: 'Block L, North Nazimabad, Karachi', phone: '+92-21-36721234', timings: '12:00 PM - 2:00 PM', capacity: '2,500+ meals/day', status: 'active' },
     ];
-    
+
     for (const center of defaultCenters) {
       await addDoc(collection(db, COLLECTIONS.DISTRIBUTION_CENTERS), center);
     }
@@ -233,9 +243,9 @@ export const addDistributionRecord = async (
     ...record,
     distributedAt: new Date().toISOString(),
   };
-  
+
   const docRef = await addDoc(collection(db, COLLECTIONS.DISTRIBUTION_RECORDS), newRecord);
-  
+
   return {
     id: docRef.id,
     ...newRecord,
